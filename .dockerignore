@@ -1,0 +1,7 @@
+.git
+.venv
+.dvc
+.dvc-storage
+__pycache__
+*.pyc
+reports

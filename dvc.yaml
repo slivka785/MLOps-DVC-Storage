@@ -1,0 +1,14 @@
+stages:
+  train:
+    cmd: python src/train.py --data data/messages.csv --model models/phishing_pipeline.joblib --metrics reports/metrics.json
+    deps: [src/train.py, src/generate_dataset.py, data/messages.csv, params.yaml]
+    params: [model]
+    outs:
+      - models/phishing_pipeline.joblib
+      - models/decision_threshold.json
+      - reports/confusion_matrix.csv
+      - reports/confusion_matrix.png
+      - reports/classification_report.json
+    metrics:
+      - reports/metrics.json:
+          cache: false

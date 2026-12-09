@@ -1,0 +1,1 @@
+Импортируй `workflow.json`, создай Kafka и PostgreSQL credentials по `SETUP.md`, назначь их узлам и активируй workflow. Kafka Trigger читает topic `messages`; далее Code node нормализует JSON, HTTP Request вызывает `model-api`, Postgres node параметризованно пишет результат в `predictions`.

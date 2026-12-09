@@ -1,0 +1,30 @@
+.venv/
+__pycache__/
+*.py[cod]
+.env
+mlruns/
+mlflow.db
+/data/messages.csv
+/data/current_messages.csv
+models/*.joblib
+/models/decision_threshold.json
+reports/*.html
+reports/*.png
+reports/*.csv
+reports/*.json
+!reports/metrics.json
+.dvc/cache/
+.dvc/tmp/
+.dvc-storage/
+
+# Security: credentials and local secrets
+client_secret*.json
+.dvc/config.local
+token.json
+credentials.json
+
+# Backup files
+*.backup
+*.bak
+*.old
+

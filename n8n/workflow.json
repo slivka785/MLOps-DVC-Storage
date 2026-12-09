@@ -1,0 +1,112 @@
+{
+  "name": "Kafka to Phishing API to PostgreSQL",
+  "nodes": [
+    {
+      "parameters": {
+        "topics": [
+          "messages"
+        ],
+        "groupId": "n8n-phishing-v2",
+        "options": {}
+      },
+      "id": "kafka-trigger-phishing",
+      "name": "Kafka Trigger",
+      "type": "n8n-nodes-base.kafkaTrigger",
+      "typeVersion": 2,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first().json;\nlet payload = item.value ?? item.message?.value ?? item;\nif (payload && typeof payload === 'object' && payload.type === 'Buffer' && Array.isArray(payload.data)) payload = Buffer.from(payload.data).toString('utf8');\nif (typeof payload === 'string') payload = JSON.parse(payload);\nif (payload && typeof payload === 'object' && typeof payload.value === 'string') { try { payload = JSON.parse(payload.value); } catch {} }\nconst id = payload.id ?? item.key ?? `kafka-${Date.now()}`;\nconst text = payload.text ?? payload.message ?? payload.content;\nif (typeof text !== 'string' || text.trim().length < 3) throw new Error('Kafka message must contain text (min 3 characters)');\nreturn [{ json: { id: String(id), text } }];"
+      },
+      "id": "normalize-message",
+      "name": "Normalize Kafka message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://model-api:8000/predict",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { id: $json.id, text: $json.text } }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "predict-http",
+      "name": "Classify with FastAPI",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO predictions (message_id, message_text, predicted_class, phishing_probability)\nSELECT x.message_id, x.message_text, x.predicted_class, x.phishing_probability\nFROM jsonb_to_record($1::jsonb) AS x(message_id text, message_text text, predicted_class text, phishing_probability double precision);",
+        "options": {
+          "queryReplacement": "={{ JSON.stringify({ message_id: $('Normalize Kafka message').item.json.id, message_text: $('Normalize Kafka message').item.json.text, predicted_class: $json.class_name, phishing_probability: $json.phishing_probability }) }}"
+        }
+      },
+      "id": "postgres-insert",
+      "name": "Save prediction to PostgreSQL",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        980,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Kafka Trigger": {
+      "main": [
+        [
+          {
+            "node": "Normalize Kafka message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Kafka message": {
+      "main": [
+        [
+          {
+            "node": "Classify with FastAPI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classify with FastAPI": {
+      "main": [
+        [
+          {
+            "node": "Save prediction to PostgreSQL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true
+  }
+}

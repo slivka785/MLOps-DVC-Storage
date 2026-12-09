@@ -1,0 +1,6 @@
+[core]
+    remote = gdrive
+['remote "localremote"']
+    url = ../.dvc-storage
+['remote "gdrive"']
+    url = gdrive://1bl0eWsiHHkFt9g7q22FwQjWMMfZWDm2s

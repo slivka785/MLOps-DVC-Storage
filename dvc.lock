@@ -1,0 +1,66 @@
+schema: '2.0'
+stages:
+  train:
+    cmd: python src/train.py --data data/messages.csv --model 
+      models/phishing_pipeline.joblib --metrics reports/metrics.json
+    deps:
+    - path: data/messages.csv
+      hash: md5
+      md5: ad3a3097a807233aff9c342cbdabb53a
+      size: 640611
+    - path: params.yaml
+      hash: md5
+      md5: eb22399981faca18906360910a8e5b10
+      size: 322
+    - path: src/generate_dataset.py
+      hash: md5
+      md5: 86b2b8d2af1cf5251e01791059019d78
+      size: 20590
+    - path: src/train.py
+      hash: md5
+      md5: ab161dd0554249d7599e163dc2ad4be9
+      size: 16580
+    params:
+      params.yaml:
+        model:
+          dataset_size: 2000
+          legitimate_count: 1800
+          phishing_count: 200
+          test_size: 0.2
+          validation_size: 0.2
+          random_state: 20261208
+          ngram_min: 1
+          ngram_max: 2
+          min_df: 1
+          max_features: 30000
+          c_values:
+          - 0.25
+          - 0.5
+          - 1.0
+          - 2.0
+          - 4.0
+    outs:
+    - path: models/decision_threshold.json
+      hash: md5
+      md5: 43e03afbc99d935c95f0f0c6e9c93855
+      size: 105
+    - path: models/phishing_pipeline.joblib
+      hash: md5
+      md5: 3b48daefb987b014dbb58a0153bcc856
+      size: 244205
+    - path: reports/classification_report.json
+      hash: md5
+      md5: aec890aa4d16ab31768736056d585df9
+      size: 469
+    - path: reports/confusion_matrix.csv
+      hash: md5
+      md5: f40493922499b0eb5bd0f79966c91050
+      size: 75
+    - path: reports/confusion_matrix.png
+      hash: md5
+      md5: eb898c75c288f7adb6d53e5523a484a5
+      size: 21604
+    - path: reports/metrics.json
+      hash: md5
+      md5: f9b0c636f995af68d41d362bef8d20fe
+      size: 2724

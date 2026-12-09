@@ -1,0 +1,16 @@
+model:
+  dataset_size: 2000
+  legitimate_count: 1800
+  phishing_count: 200
+  test_size: 0.20
+  validation_size: 0.20
+  random_state: 20261208
+  ngram_min: 1
+  ngram_max: 2
+  min_df: 1
+  max_features: 30000
+  c_values: [0.25, 0.5, 1.0, 2.0, 4.0]
+dataset:
+  generator_seed: 20261208
+  class_ratio: "90:10"
+  synthetic: true
